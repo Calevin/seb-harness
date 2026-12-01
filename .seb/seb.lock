@@ -113,6 +113,13 @@
       "verifier_hash": "4714fe83115ae06b2f7241c616234ebf466abbddf14eb526b2bccd42f328b519",
       "verified": true,
       "commit_hash": "9505545"
+    },
+    "021_fix_infer_rol_transcript": {
+      "spec_hash": "b5bd72759a60e071e303c416f236850b717e5ed59c0a6342270a6974404bf9b6",
+      "verifier_hash": "5888a37189965bee3fa433b5d6e9126822e84ae8c8cbf85e1a0c5b73771233cb",
+      "verified": true,
+      "commit_hash": "c2e6e67",
+      "mode": "fast"
     }
   }
 }

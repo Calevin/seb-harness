@@ -280,3 +280,38 @@ func TestRoleLifecyclePlanLockAndCleanup(t *testing.T) {
 		t.Fatalf("CL-04 fallo: clearActiveRole debio eliminar el archivo de rol")
 	}
 }
+
+// 021-CHK-01 (021-RF-01, 021-RF-02)
+// Inferencia restringida a lecturas en PLANNER_RESPONSE sin falsos positivos por contenido de AGENTS.md ni escritura
+func TestInferActiveSkillIgnoresTranscriptContentMentions(t *testing.T) {
+	tmpDir := t.TempDir()
+	transcriptFile := filepath.Join(tmpDir, "transcript.jsonl")
+	activeTaskFile := filepath.Join(tmpDir, "ACTIVE_TASK")
+	activeRoleFile := filepath.Join(tmpDir, "ACTIVE_ROLE")
+
+	// 1. Menciones en TOOL_RESPONSE (AGENTS.md), USER_INPUT, texto plano y write_file/edit_file deben ignorarse
+	noisyLines := []string{
+		`{"step_index":1,"type":"USER_INPUT","content":"ejecuta seb-agents-context y evita .agents/skills/seb-fast-task/SKILL.md"}`,
+		`{"step_index":2,"type":"PLANNER_RESPONSE","tool_calls":[{"name":"read_file","args":{"Path":"/repo/.agents/skills/seb-agents-context/SKILL.md"}}]}`,
+		`{"step_index":3,"type":"TOOL_RESPONSE","content":"Flujo Rapido: (.agents/skills/seb-fast-task/SKILL.md)"}`,
+		`texto plano con referencia .agents/skills/seb-fast-task/SKILL.md`,
+		`{"step_index":4,"type":"PLANNER_RESPONSE","tool_calls":[{"name":"write_file","args":{"Path":"/repo/AGENTS.md","Content":"ver .agents/skills/seb-fast-task/SKILL.md"}}]}`,
+		`{"step_index":5,"type":"PLANNER_RESPONSE","tool_calls":[{"name":"run_command","args":{"CommandLine":"cat .agents/skills/seb-fast-task/SKILL.md"}}]}`,
+	}
+	_ = os.WriteFile(transcriptFile, []byte(strings.Join(noisyLines, "\n")+"\n"), 0644)
+
+	if got := inferActiveSkill("", transcriptFile, activeTaskFile, activeRoleFile); got != "implementador" {
+		t.Fatalf("Se esperaba fallback 'implementador' ante menciones pasivas en transcript, se obtuvo '%s'", got)
+	}
+
+	// 2. Lectura legitima en PLANNER_RESPONSE (view_file / Read) debe inferirse y no ser pisada por TOOL_RESPONSE posterior
+	validAndNoisy := []string{
+		`{"step_index":1,"type":"PLANNER_RESPONSE","tool_calls":[{"name":"view_file","args":{"AbsolutePath":"/repo/.agents/skills/seb-especificador/SKILL.md"}}]}`,
+		`{"step_index":2,"type":"TOOL_RESPONSE","content":"bloque gestionado (.agents/skills/seb-fast-task/SKILL.md)"}`,
+	}
+	_ = os.WriteFile(transcriptFile, []byte(strings.Join(validAndNoisy, "\n")+"\n"), 0644)
+
+	if got := inferActiveSkill("", transcriptFile, activeTaskFile, activeRoleFile); got != "seb-especificador" {
+		t.Fatalf("Se esperaba conservar 'seb-especificador' tras lectura legitima, se obtuvo '%s'", got)
+	}
+}

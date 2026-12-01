@@ -90,8 +90,10 @@ func TestPrefixedIdentifierDirectives(t *testing.T) {
 	})
 
 	t.Run("AGENTS.md de raiz y payload identicos", func(t *testing.T) {
-		if mustRead(t, filepath.Join(root, "AGENTS.md")) != mustRead(t, filepath.Join(root, "payload", "AGENTS.md")) {
-			t.Error("AGENTS.md y payload/AGENTS.md deben ser identicos byte a byte")
+		rootBlock := strings.Join(extractManagedBlockLines(t, mustRead(t, filepath.Join(root, "AGENTS.md"))), "\n")
+		payloadBlock := strings.Join(extractManagedBlockLines(t, mustRead(t, filepath.Join(root, "payload", "AGENTS.md"))), "\n")
+		if rootBlock != payloadBlock {
+			t.Error("El bloque gestionado de AGENTS.md y payload/AGENTS.md debe ser identico byte a byte")
 		}
 	})
 

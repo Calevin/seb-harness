@@ -2091,6 +2091,27 @@ func sanitizeToolParams(args map[string]interface{}, workspaceRoot string) strin
 
 var skillPathRegex = regexp.MustCompile(`\.agents/skills/([A-Za-z0-9_-]+)/SKILL\.md`)
 
+func extractSkillFromReadToolCall(tc HookTool) string {
+	switch strings.ToLower(strings.TrimSpace(tc.Name)) {
+	case "read_file", "view_file", "read":
+	default:
+		return ""
+	}
+	for k, v := range tc.Args {
+		switch strings.ToLower(strings.TrimSpace(k)) {
+		case "path", "file_path", "filepath", "absolutepath", "targetfile":
+			if s, ok := v.(string); ok {
+				if m := skillPathRegex.FindStringSubmatch(s); len(m) == 2 {
+					if detected := normalizeRole(m[1]); strings.HasPrefix(detected, "seb-") && isCanonicalRole(detected) {
+						return detected
+					}
+				}
+			}
+		}
+	}
+	return ""
+}
+
 // inferActiveSkill determina la habilidad activa con jerarquía estricta de 4 niveles
 func inferActiveSkill(envSkill, transcriptPath, activeTaskPath string, activeRolePaths ...string) string {
 	// Nivel 1: Variable de entorno explícita SEB_SKILL
@@ -2132,19 +2153,11 @@ func inferActiveSkill(envSkill, transcriptPath, activeTaskPath string, activeRol
 					continue
 				}
 				var step TranscriptStep
-				if err := json.Unmarshal([]byte(line), &step); err == nil && step.Type == "PLANNER_RESPONSE" {
-					for _, tc := range step.ToolCalls {
-						b, _ := json.Marshal(tc.Args)
-						if m := skillPathRegex.FindStringSubmatch(string(b)); len(m) == 2 {
-							detected := normalizeRole(m[1])
-							if strings.HasPrefix(detected, "seb-") && isCanonicalRole(detected) {
-								lastSkill = detected
-							}
-						}
-					}
-				} else if m := skillPathRegex.FindStringSubmatch(line); len(m) == 2 {
-					detected := normalizeRole(m[1])
-					if strings.HasPrefix(detected, "seb-") && isCanonicalRole(detected) {
+				if err := json.Unmarshal([]byte(line), &step); err != nil || step.Type != "PLANNER_RESPONSE" {
+					continue
+				}
+				for _, tc := range step.ToolCalls {
+					if detected := extractSkillFromReadToolCall(tc); detected != "" {
 						lastSkill = detected
 					}
 				}
