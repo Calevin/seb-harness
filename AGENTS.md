@@ -14,4 +14,32 @@ Este repositorio opera bajo **`seb-harness`** (SDD + Verificación Determinista)
 <!-- END seb-harness:managed -->
 
 ## Instrucciones Propias del Proyecto
-<!-- Escribe aquí directivas específicas de tu proyecto. Todo contenido fuera de los marcadores se conserva intacto en cada actualización. -->
+
+### Comandos Esenciales
+
+```bash
+direnv exec . bash -c "cd engine && CGO_ENABLED=0 go build -ldflags=\"-s -w\" -o ../.seb/bin/seb ./cmd/seb"  # Compilar motor
+direnv exec . bash -c "cd engine && go test -v ./..."                                                       # Suite de tests
+direnv exec . bash -c "cd engine && go vet ./..."                                                           # Analisis estatico
+./install.sh --self                                                                                         # Refrescar dogfooding
+```
+
+### Arquitectura (Vista Macro)
+
+- **Stack:** Go 1.26+ puro (`CGO_ENABLED=0`, `modernc.org/sqlite`), entorno NixOS (`flake.nix` + `.envrc`) y Bash para aprovisionamiento y hooks.
+- **Estructura raiz:** `engine/` (CLI Go `seb`), `payload/` (plantillas, skills, reglas y hooks distribuibles), `.agents/` (symlink a `payload/.agents/`), `docs/` (constitucion, casos de uso y guias), `specs/` (artefactos SDD/FAST), `install.sh` y `uninstall.sh`.
+- **Persistencia:** `.seb/seb.lock` y `.seb/ACTIVE_TASK` versionados en Git; `.seb/seb-audit.db` (SQLite) solo para telemetria local ignorada en Git.
+- **Estilo arquitectonico:** CLI modular en Go sin dependencias externas innecesarias, ejecucion determinista offline y distribucion por copia idempotente sin submodulos Git.
+
+### Documentacion (Progressive Disclosure)
+
+- **No leas toda la documentacion por adelantado.**
+- Consulta unicamente el archivo que corresponda a tu tarea actual segun este mapa:
+
+| Cuándo leer | Ruta |
+| :--- | :--- |
+| Antes de disenar cambios, tocar arquitectura, contratos o agregar dependencias | `docs/constitution.md` |
+| Ante errores de entorno (NixOS/CGO), riesgos activos o antes de proponer enfoques tecnicos | `MEMORY.md` |
+| Al consultar o modificar comportamiento funcional en caja negra del arnes | `docs/use-cases/README.md` |
+| Al implementar o testear subcomandos en el motor Go (`engine/`) | `docs/engine/go-conventions.md` |
+| Al modificar `install.sh`, `uninstall.sh`, hooks o plantillas en `payload/` | `docs/provisioning/scripts-and-payload.md` |
