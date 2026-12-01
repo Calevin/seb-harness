@@ -107,6 +107,12 @@
       "verifier_hash": "60cb1a6d586b6dd9163cb5bb6c69f0d42817d71b7f1932a7f48b6a3464c46b12",
       "verified": true,
       "commit_hash": "38d3d4a"
+    },
+    "019_skill_agents_md": {
+      "spec_hash": "0ef1007c894cb82a34b4858e711a1b25edd85d3384eea1e1020feef57dd16d8f",
+      "verifier_hash": "4714fe83115ae06b2f7241c616234ebf466abbddf14eb526b2bccd42f328b519",
+      "verified": true,
+      "commit_hash": "9505545"
     }
   }
 }

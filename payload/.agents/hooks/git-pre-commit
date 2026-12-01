@@ -19,8 +19,8 @@ if echo "${STAGED_FILES}" | grep -Eq '(^|/)\.env($|\.)'; then
   exit 1
 fi
 
-# 3. Si solo estamos commiteando artefactos SDD (docs/constitution.md, specs/*, MEMORY.md, AGENTS.md), permitir el commit (Spec-Only commit)
-NON_SDD_FILES="$(echo "${STAGED_FILES}" | grep -Ev '^(docs/constitution\.md|specs/|MEMORY\.md|AGENTS\.md|\.agents/|\.seb/)' || true)"
+# 3. Si solo estamos commiteando artefactos SDD o documentacion bajo docs/ (docs/*, specs/*, MEMORY.md, AGENTS.md), permitir el commit documental
+NON_SDD_FILES="$(echo "${STAGED_FILES}" | grep -Ev '^(docs/|specs/|MEMORY\.md|AGENTS\.md|\.agents/|\.seb/)' || true)"
 
 if [ -z "${NON_SDD_FILES}" ]; then
   echo "[seb-harness GIT GATE] Commit de artefactos SDD/Harness detectado. Permitido."

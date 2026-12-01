@@ -116,3 +116,7 @@ If external assistant context files were detected or backed up (`GEMINI.pre-seb.
 - **Protocolo Operativo de Agentes:** [AGENTS.md](AGENTS.md)
 - **Bitácora y Memoria Técnica:** [MEMORY.md](MEMORY.md)
 ```
+
+### Phase 5: Handoff & Optional Context Optimization
+
+Upon completing `docs/constitution.md` and any required assistant stubs, inform the user that initialization is complete and suggest optionally running the **`seb-agents-context`** skill (`.agents/skills/seb-agents-context/SKILL.md`, outside the SDD state machine) to build or optimize the project's own section of `AGENTS.md` and technical guides under `docs/` using Progressive Disclosure.
